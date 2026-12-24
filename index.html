@@ -10084,12 +10084,13 @@ var gG=null,bG=null;try{gG=follow(o,pathOf(G('gunG'),player));bG=follow(o,pathOf
 var gm=GN('gunM'),gd=GN('gunD'),gx=GN('gunX'),rm=[];
 o.traverse(function(n){if(n.isMesh&&n.geometry&&(n.name==='UMP_minecraft'||(gm&&n.geometry===gm.geometry)||(gd&&n.geometry===gd.geometry)||(gx&&n.geometry===gx.geometry)))rm.push(n)});
 rm.forEach(function(n){if(n.parent)n.parent.remove(n)});
-var mats=[];
-o.traverse(function(n){if(n.isMesh){
-var f=function(m){if(m===window.SKIN_MAT){var c=m.clone();mats.push(c);return c}return m};
-n.material=Array.isArray(n.material)?n.material.map(f):f(n.material)}});
-g.add(o);scene.add(g);
-var r={id:id,g:g,o:o,parts:parts,mats:mats,sk:null,nm:null,sp:null,
+	var mats=[],bodyMats=[];
+	o.traverse(function(n){if(n.isMesh){
+	var body=/^(cabeca|braco_direito|braco_esquerdo|perna_direita|perna_esquerda|torso|corpo|body)/i.test(String(n.name||''));
+	var f=function(m){if(!m)return m;var c=m.clone();if(m===window.SKIN_MAT||body)bodyMats.push(c);if(m===window.SKIN_MAT)mats.push(c);return c};
+	n.material=Array.isArray(n.material)?n.material.map(f):f(n.material)}});
+	g.add(o);scene.add(g);
+	var r={id:id,g:g,o:o,parts:parts,mats:mats,bodyMats:bodyMats,sk:null,nm:null,sp:null,
 tx:d.x||0,ty:d.y||0,tz:d.z||0,tr:d.r||0,t:0,amp:0,seen:performance.now(),v:d.v!==0,first:true,
 gG:gG,bG:bG,gM:null,gD:null,w:'ump',gearW:null,aF:0,ru:0,aimK:0,runK:0,rec:0,aimT:0,
 rl:null,rlOn:0,eqT:0,flT:0,fl:null,bs:null,fireT:0,ge:0};
@@ -10112,7 +10113,7 @@ var rl=d.rl?1:0;
 if(rl&&!r.rlOn&&(w==='ump'||w==='deagle')){r.rl={t0:now,g:w};rsnd(r,'r',w)}
 else if(!rl&&r.rl&&now-r.rl.t0>350)r.rl=null;
 r.rlOn=rl;
-if(d.sk!==r.sk){r.sk=d.sk;var t=skinTex(d.sk==null?99:d.sk);r.mats.forEach(function(m){m.map=t;m.needsUpdate=true});if(window.__hat142)__hat142(r.o,d.sk)}
+	if(d.sk!==r.sk){r.sk=d.sk;var t=skinTex(d.sk==null?99:d.sk);(r.bodyMats||r.mats).forEach(function(m){m.map=t;if(m.color)m.color.set(0xffffff);m.needsUpdate=true});if(window.__hat142)__hat142(r.o,d.sk)}
 var nv=0;try{nv=(window.afVer&&afVer(r.id))?1:0}catch(e){}
 if(d.n!==r.nm||nv!==(r.nv||0)){r.nm=d.n;try{r.o.userData.nick=String(d.n||"");r.o.userData.rid=r.id}catch(e){}r.nv=nv;if(r.sp){r.g.remove(r.sp);r.sp.material.map.dispose();r.sp.material.dispose()}
 r.sp=null;if(d.n){r.sp=nameSprite(String(d.n).slice(0,16),nv?r.id:null);r.g.add(r.sp)}}
