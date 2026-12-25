@@ -10407,6 +10407,8 @@ function prox(){if(i>=P.length)return Promise.resolve(fim());var p=P[i++];return
 return prox()}
 var m=/^\s*(?:ID)?\s*[:#]?\s*(\d{6,10})\s*$/i.exec(q);if(m)return Promise.resolve({id:m[1],n:'JOGADOR'});
 var k=nameKey(q);
+var AA=AX()&&AX().AFS,LF=AA&&Array.isArray(AA.fr)?AA.fr:[],local=LF.find(function(f){return f&&!f.bot&&nameKey(f.n||'')===k});
+if(local&&/^\d{6,10}$/.test(String(local.id)))return Promise.resolve({id:String(local.id),n:String(local.n||'JOGADOR')});
 return ler('names/'+k).then(function(id){if(id)return byId(id);
 var P=['online','top5'],i=0;
 function prox(){if(i>=P.length)return Promise.resolve(fim());return ler(P[i++]).then(function(all){
