@@ -3926,7 +3926,7 @@ var INNER={
 [1,2,3,4].forEach(function(t){INNER[t]+='<g clip-path="url(#selC'+t+')" style="pointer-events:none">'+SH+'</g>'});
 var tm=null;
 function load(){if(tm)return tm;tm={};try{var o=JSON.parse(localStorage.getItem('mf_ver_tier')||'{}');if(o&&typeof o==='object')tm=o}catch(e){}return tm}
-window.__verTier=function(id){id=String(id||'');var sv=+((window.__vtSrv||{})[id]);if(sv>=1&&sv<=4)return sv;var t=+load()[id];return t>=1&&t<=4?t:3};
+window.__verTier=function(id){id=String(id||'');var t=+load()[id];if(t>=1&&t<=4)return t;var sv=+((window.__vtSrv||{})[id]);if(sv>=1&&sv<=4)return sv;return 3};
 window.__verTierSet=function(id,t){id=String(id);var m=load();if(t>=1&&t<=4&&t!==3)m[id]=t;else delete m[id];try{localStorage.setItem('mf_ver_tier',JSON.stringify(m))}catch(e){}try{window.__verRefresh&&__verRefresh()}catch(e){}};
 window.__vbSvg=function(t,size){return'<svg viewBox="-4 -4 108 108" width="'+size+'" height="'+size+'">'+INNER[t]+'</svg>'};
 window.__vbInner3='';try{var __m=(typeof VBX==='string')?VBX:'';window.__vbInner3=__m.slice(__m.indexOf('>')+1,__m.lastIndexOf('</svg>'))}catch(e){}
