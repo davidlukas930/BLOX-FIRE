@@ -10828,21 +10828,17 @@ r.set(Date.now()).then(function(){cb('ok')},function(){
 r.once('value').then(function(x){cb(x.exists()?'used':'err')},function(){cb('err')})})},function(){cb('err')})};
 MPF.sorteHist=function(o){var m=sorteMe();if(!m)return;
 SOC.child('sorte/'+m+'/h').push({p:String(o.p).slice(0,16),c:Math.max(0,Math.min(1000,Math.floor(+o.c||0))),b:String(o.b||'s').slice(0,1),t:Date.now()}).catch(function(){})};
-MPF.invite=function(id){
-if(!SOC||!AX())return say2('SEM CONEXÃO ONLINE');
-id=String(id||'').trim();var me=String(AX().AFS.me),now=sNow();
-function enviar(){
-SOC.child('tinv/'+id).set({id:me,n:myName(),av:MYAVD||null,t:now}).then(function(){say2('CONVITE ENVIADO');
-setTimeout(function(){SOC.child('tinv/'+id).once('value').then(function(s){var v=s.val();if(v&&String(v.id)===me)s.ref.remove()})},30000)
-}).catch(function(){say2('ERRO AO CONVIDAR')});
-}
-/* O cache ONL pode chegar depois do clique. Confirme no Firebase antes de negar. */
-if(ONL[id])return enviar();
-SOC.child('online/'+id).once('value').then(function(s){var v=s.val()||{},t=+v.t||0;
-if(s.exists()&&t&&now-t<150000){ONL[id]=1;try{contaOn()}catch(e){}return enviar()}
-delete ONL[id];say2('AMIGO OFFLINE');
-}).catch(function(){say2('NÃO FOI POSSÍVEL VERIFICAR A PRESENÇA')});
-};
+	MPF.invite=function(id){
+	if(!SOC||!AX()||!ST.on)return say2('SEM CONEXÃO ONLINE');
+	id=String(id||'').trim();var me=String(AX().AFS.me),now=sNow();
+	if(!/^\d{6,10}$/.test(id))return say2('JOGADOR INVÁLIDO');
+	if(id===me)return say2('ESSE É VOCÊ');
+	if(!isFriend(id))return say2('ADICIONE O JOGADOR COMO AMIGO PRIMEIRO');
+	var ref=SOC.child('tinv/'+id),payload={id:me,n:String(myName()||'JOGADOR').slice(0,24),av:MYAVD||null,t:now,r:String(now)+'_'+Math.random().toString(36).slice(2,8)};
+	ref.set(payload).then(function(){say2('CONVITE ENVIADO');
+	setTimeout(function(){ref.once('value').then(function(s){var v=s.val();if(v&&String(v.r)===payload.r)s.ref.remove()})},30000)
+	}).catch(function(e){say2(/permission|unauthorized/i.test(String(e&&((e.code||'')+' '+(e.message||''))) )?'SEM PERMISSÃO PARA ENVIAR CONVITE':'ERRO AO ENVIAR CONVITE')});
+	};
 MPF.tmsg=function(to,m){if(!SOC||!AX())return;m.from=AX().AFS.me;m.t=sNow();return SOC.child('tmsg/'+to).push(m)};
 function sha256(str){
 function R(n,x){return(x>>>n)|(x<<(32-n))}
