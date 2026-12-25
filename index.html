@@ -12761,8 +12761,10 @@ function ref(){try{return firebase.apps.length?firebase.database().ref('social/s
 function liga(){var r=ref();if(ligado||!r)return;ligado=true;
  r.on('value',function(s){W.__semSelo=s.val()||{};guarda();repinta()},function(){ligado=false})}
 W.__seloInfo=function(){var v=!!(W.afMeVer||staff());return{meu:!v?0:staff()?1:(W.__verTier?W.__verTier(me()):3),off:off(me())}};
-W.__seloTroca=function(v){var id=me(),r=ref();if(!id||!r)return Promise.reject();
- return r.child(id).set(v?true:null).then(function(){if(v)W.__semSelo[id]=true;else delete W.__semSelo[id];guarda();repinta()})};
+W.__seloTroca=function(v){var id=me();if(!id)return Promise.reject();
+ function local(){if(v)W.__semSelo[id]=true;else delete W.__semSelo[id];guarda();repinta();return Promise.resolve('local')}
+ var r=ref();if(!r)return local();
+ return r.child(id).set(v?true:null).then(function(){if(v)W.__semSelo[id]=true;else delete W.__semSelo[id];guarda();repinta()}).catch(function(){return local()})};
 setInterval(function(){liga();var b=D.getElementById('cfs1'),a=D.getElementById('cfs0'),c=D.getElementById('cfsSelo');if(!a||!b)return;
  var on=b.style.display!=='none'&&/BANNER/.test(b.textContent);
  if(on&&!c){c=b.cloneNode(true);c.id='cfsSelo';c.setAttribute('data-a','fto:selo_');c.classList.remove('on');
