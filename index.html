@@ -5995,6 +5995,7 @@ const sn=r=>r.m==='duo'?'DUO':'SOLO',mx=r=>String(r.n).startsWith('[BR] ')?35:r.
 const cnt=r=>MPF.rm.slots(r).filter(Boolean).length;
 const rules=r=>['OBJETIVO '+r.r,r.g?'PODE ASSISTIR':'',r.v?'PRIVADA':'PÚBLICA'].filter(Boolean).join(' · ');
 const onl=()=>!!(window.MPF&&MPF.rm&&MPF.online&&MPF.online());
+const onlMsg=()=>{try{return ST&&ST.on&&window.firebase&&firebase.auth&&firebase.auth().currentUser?'ERRO AO CONECTAR AO SERVIDOR':'ENTRE NA CONTA ONLINE PRIMEIRO'}catch(e){return'SEM CONEXÃO ONLINE'}};
 const myId=()=>String(AFS.me);
 const vbs=()=>VBX.replace('width="22" height="22"','width="18" height="18"').replace('top:-9px;right:-9px','top:-7px;right:-7px');
 const vbi=(id)=>window.vbT(VBX.replace('position:absolute;top:-9px;right:-9px;z-index:2;','vertical-align:middle;margin-left:10px;flex:none;').replace('width="22" height="22"','width="32" height="32"'),id);
@@ -6083,10 +6084,10 @@ window.NLROOM={rounds:+r.r||5,cape:false,gloo:false,watch:1};
 window.NETM_PENDING=w.plan;
 try{pg(null)}catch(e){}rpg(null);try{mp.style.display='none'}catch(e){}paint();document.getElementById('start').click()}
 function specRoom(id,pw,invited){
-if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
+if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 if(RM.cur)dropRoom();RM.busy=1;
 MPF.rm.joinSpec(id,pw,!!invited,(r,err)=>{RM.busy=0;
-if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='nospec'?'SALA NÃO PERMITE ESPECTADORES':err==='started'?'PARTIDA JÁ COMEÇOU':err==='sfull'?'LISTA DE ESPECTADORES CHEIA':err==='in'?'VOCÊ JÁ ESTÁ NA SALA':err==='none'?'SALA NÃO ENCONTRADA':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
+if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='nospec'?'SALA NÃO PERMITE ESPECTADORES':err==='started'?'PARTIDA JÁ COMEÇOU':err==='sfull'?'LISTA DE ESPECTADORES CHEIA':err==='in'?'VOCÊ JÁ ESTÁ NA SALA':err==='none'?'SALA NÃO ENCONTRADA':err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
 RM.myPw='';const q=$('nlRq');if(q)q.style.display='none';enterRoom(r);say('VOCÊ ENTROU COMO ESPECTADOR')})}
 function enterRoom(r){RM.cur=r;RM.started='';MPF.rm.watch(r.id,onRoom);rpg('nlRo')}
 function dropRoom(msg){try{rchatStop()}catch(e){}clearTimeout(RM.nullT);clearTimeout(RM.outT);RM.nullT=0;RM.outT=0;RM.leaving=1;try{MPF.rm.leave()}catch(e){}RM.cur=null;RM.leaving=0;if(msg)say(msg)}
@@ -6132,17 +6133,17 @@ if(guest||!plan)dropRoom();else{RM.leaving=1;RM.cur=null;MPF.rm.unwatch();RM.lea
 try{pg(null)}catch(e){}rpg(null);try{mp.style.display='none'}catch(e){}paint();document.getElementById('start').click()}
 function askPw(id,sp){RM.ask=id;RM.spw=!!sp;rpg('nlRm');const q=$('nlRq');if(q){q.style.display='block';$('nlRqI').value=''}}
 function joinRoom(id,pw,invited){
-if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
+if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 if(RM.cur)dropRoom();RM.busy=1;
 MPF.rm.join(id,pw,!!invited,(r,err)=>{RM.busy=0;
-if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='full'?'SALA CHEIA':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='started'?'PARTIDA JÁ COMEÇOU':err==='none'?'SALA NÃO ENCONTRADA':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
+if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='full'?'SALA CHEIA':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='started'?'PARTIDA JÁ COMEÇOU':err==='none'?'SALA NÃO ENCONTRADA':err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
 RM.myPw='';const q=$('nlRq');if(q)q.style.display='none';enterRoom(r)})}
 function rmWatch(id){
 id=String(id||'');if(!/^[0-9]{9}$/.test(id)){say('DIGITE O ID DA SALA');return}
-if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
+if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 RM.busy=1;
 MPF.rm.get(id,(r,err)=>{RM.busy=0;
-if(!r){say(err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA');return}
+if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA');return}
 if(!r.g){say('SALA NÃO PERMITE ESPECTADORES');return}
 const w=String(r.n).startsWith('[BR] ')?null:MPF.rm.watchPlan(r);if(!w){if(r.pw)askPw(r.id,true);else specRoom(r.id,'',false);return}
 if(w.ids.indexOf(myId())>=0){say('VOCÊ JÁ ESTÁ NESTA PARTIDA');return}
@@ -6171,10 +6172,10 @@ else if(k==='kick')rmKick(v)
 else if(k==='back')rpg(null)
 else if(k==='flt'){RM.flt=(RM.flt+1)%3;rmList()}
 else if(k==='ref'){RM.q='';RM.found=null;rmList();rmSub();say('ATUALIZADO')}
-else if(k==='find'){if(!RM.q){rmRowsPaint();return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
-MPF.rm.get(RM.q,(r,err)=>{RM.found=r;rmRowsPaint();if(!r)say(err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA')})}
-else if(k==='quick'){if(!RM.q||RM.q.length!==9){say('DIGITE O ID DA SALA');return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
-MPF.rm.get(RM.q,(r,err)=>{if(!r){say(err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA');return}RM.found=r;rmRowsPaint();if(cnt(r)>=mx(r))say('SALA CHEIA');else if(r.pw)askPw(r.id);else joinRoom(r.id,'',false)})}
+else if(k==='find'){if(!RM.q){rmRowsPaint();return}if(!onl()){say(onlMsg());return}
+MPF.rm.get(RM.q,(r,err)=>{RM.found=r;rmRowsPaint();if(!r)say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA')})}
+else if(k==='quick'){if(!RM.q||RM.q.length!==9){say('DIGITE O ID DA SALA');return}if(!onl()){say(onlMsg());return}
+MPF.rm.get(RM.q,(r,err)=>{if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA');return}RM.found=r;rmRowsPaint();if(cnt(r)>=mx(r))say('SALA CHEIA');else if(r.pw)askPw(r.id);else joinRoom(r.id,'',false)})}
 else if(k==='watch')rmWatch(/^[0-9]{9}$/.test(v)?v:RM.q)
 else if(k==='new'){if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}RM.dr=newDr();rpg('nlRc')}
 else if(k==='cx')rpg('nlRm')
@@ -6182,7 +6183,7 @@ else if(k==='map'){RM.dr.map=v;rmCreate()}
 else if(k==='mode'){RM.dr.mode=v;rmCreate()}
 else if(k==='tog'){RM.dr[v]=!RM.dr[v];rmCreate()}
 else if(k==='rd'){RM.dr.rounds=Math.max(1,Math.min(15,RM.dr.rounds+(+v)));rmCreate()}
-else if(k==='ok'){if(RM.busy)return;if(RM.dr&&RM.dr.map==='a1'){if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}MAP='cs';window.NLROOM=null;rpg(null);paint();document.getElementById('start').click();return}if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
+else if(k==='ok'){if(RM.busy)return;if(RM.dr&&RM.dr.map==='a1'){if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}MAP='cs';window.NLROOM=null;rpg(null);paint();document.getElementById('start').click();return}if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 const d=RM.dr,priv=!!d.priv,pw=priv?(d.pw||'').trim():'';if(priv&&!pw){say('ESCOLHA UMA SENHA PARA A SALA PRIVADA');return}if(RM.cur)dropRoom();RM.busy=1;
 const br=d.map==='br';MPF.rm.create({name:(br?'[BR] ':'')+((d.name||'').trim()||'SALA'),pw:pw,mode:br?'duo':d.mode,rounds:d.rounds,spec:d.spec!==false,priv:priv},(r,err)=>{RM.busy=0;
 	if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO CRIAR SALA');return}
@@ -6195,7 +6196,7 @@ else if(k==='copy'){try{navigator.clipboard.writeText(RM.cur.id)}catch(e){}say('
 else if(k==='rdy'){const r=RM.cur;if(!r)return;const me=MPF.rm.slots(r).find(x=>x&&x.id===myId());MPF.rm.ready(!(me&&me.rd),ok=>{if(!ok)say('ERRO')})}
 else if(k==='sp'){const r=RM.cur;if(!r)return;if(MPF.rm.isSpec()){say('TOQUE EM UMA VAGA PARA JOGAR');return}MPF.rm.toSpec((ok,er)=>say(ok?'VOCÊ ESTÁ ASSISTINDO':er==='perm'?'ERRO ONLINE':er==='nospec'?'SALA NÃO PERMITE ESPECTADORES':'NÃO FOI POSSÍVEL ASSISTIR'))}
 else if(k==='mv'){if(!RM.cur)return;MPF.rm.move(+v,ok=>{if(!ok)say('VAGA OCUPADA')})}
-else if(k==='invo'){if(!onl()){say('SEM CONEXÃO ONLINE');return}rmInv()}
+else if(k==='invo'){if(!onl()){say(onlMsg());return}rmInv()}
 else if(k==='invx'){const o=$('nlRi');if(o)o.style.display='none';rmRoom()}
 else if(k==='inv'){const r=RM.cur;if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(!MPF.isOn(v)){say('AMIGO OFFLINE');return}MPF.rm.invite(String(v),(ok,er)=>say(ok?'CONVITE ENVIADO':er==='perm'?'ERRO ONLINE':'ERRO AO CONVIDAR'))}
 else if(k==='go'){const r=RM.cur;if(!r)return;if(String(r.h)!==myId()){say('AGUARDANDO O ANFITRIÃO');return}if(RM.busy)return;
@@ -10775,7 +10776,7 @@ window.addEventListener('online',function(){if(!started)connect()});document.add
 })();
 window.MPF={
 hasCfg:function(){return!!(ST.on&&SOC)},
-online:function(){return ST.on&&!!SOC},
+online:function(){try{return ST.on&&!!SOC&&!!(firebase.auth&&firebase.auth().currentUser)}catch(e){return false}},
 soc:function(){return(ST.on&&SOC&&!window.__banned)?SOC:null},
 ts:function(){return sNow()},
 isOn:function(id){return!!ONL[id]},
@@ -10860,13 +10861,17 @@ MPF.rm={
 slots:rmSlots,cap:rmCap,now:function(){return sNow()},
 list:function(cb){
 MPF.rm.unlist();if(!SOC)return cb([],'off');
+rmAuth(function(ae){if(ae)return cb([],ae);
 RMX.lref=SOC.child('rooms');
 RMX.lfn=RMX.lref.on('value',function(s){var out=[],now=sNow();s.forEach(function(c){var v=rmFix(c);if(!v||now-(+v.t||0)>20000)return;out.push(v)});out.sort(function(a,b){return(+b.t||0)-(+a.t||0)});cb(out,'')},function(e){cb([],rmPerm(e)?'perm':'err')})
+});
 },
 unlist:function(){try{if(RMX.lref)RMX.lref.off('value',RMX.lfn)}catch(e){}RMX.lref=null;RMX.lfn=null},
 get:function(id,cb){
 if(!SOC||!/^[0-9]{9}$/.test(String(id)))return cb(null,'none');
+rmAuth(function(ae){if(ae)return cb(null,ae);
 SOC.child('rooms/'+id).once('value').then(function(s){var v=rmFix(s);cb(v&&sNow()-(+v.t||0)<=20000?v:null,v?'':'none')},function(e){cb(null,rmPerm(e)?'perm':'err')})
+});
 },
 create:function(d,cb){
 if(!SOC||!AX())return cb(null,'off');
