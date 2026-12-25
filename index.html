@@ -5632,7 +5632,7 @@ const gdOkMe=()=>/^[0-9]{6,10}$/.test(gdMe());
 const gdNm=()=>String(PERFIL.nome||'Jogador').toUpperCase().slice(0,24);
 const gdKey=n=>String(n).toUpperCase().replace(/[^A-Z0-9_ ]/g,'_').slice(0,16)||'_';
 const gdPerm=e=>/permission/i.test(String((e&&(e.code||e.message))||e));
-const gdErr=e=>say(gdPerm(e)?'ERRO ONLINE':'ERRO. TENTE DE NOVO');
+const gdErr=e=>say(gdPerm(e)?'SEM PERMISSÃO NO FIREBASE':'ERRO. TENTE DE NOVO');
 const GD_DEF_NOTICE='BEM-VINDOS À GUILDA! SEJAM ATIVOS E RESPEITEM TODOS OS MEMBROS.';
 function gdLogPush(gid,x){const S=gdSoc();if(!S||!gid)return;S.child('glog/'+gid).push({x:String(x).slice(0,60),t:gdTS()}).catch(()=>{})}
 function gdPubG(){const S=gdSoc(),me=gdMe();if(!S||!gdOkMe())return;S.child('users/'+me+'/g').set(GD.my?String(GD.my.n).slice(0,12):null).catch(()=>{})}
@@ -5770,7 +5770,7 @@ gdCreateFB(n,s,GD.meth,()=>{GD.busy=0;
 if(pay==='g')HUD.gold-=5000;else HUD.diamonds-=300;
 try{localStorage.setItem('mc_hud',JSON.stringify(HUD))}catch(e){}try{paintHud()}catch(e){}try{paint()}catch(e){}
 $('gdDlg').style.display='none';say('GUILDA CRIADA!');GD.tab=1;gdRepaint()},
-r=>{GD.busy=0;say(r==='name'?'ESSE NOME JÁ EXISTE':r==='perm'?'ERRO ONLINE':'ERRO AO CRIAR. TENTE DE NOVO')})}
+r=>{GD.busy=0;say(r==='name'?'ESSE NOME JÁ EXISTE':r==='perm'?'SEM PERMISSÃO NO FIREBASE':'ERRO AO CRIAR. TENTE DE NOVO')})}
 function gdLeave(){if(!GD.my)return;
 if(!GD.del){GD.del=1;setTimeout(()=>{GD.del=0;if(GD.tab===1&&GD.my&&$('gdV'))gdPaint()},3500);gdPaint();return}
 GD.del=0;const S=gdSoc();if(!S)return say('SEM CONEXÃO ONLINE');if(GD.busy)return;GD.busy=1;
@@ -5995,7 +5995,7 @@ const sn=r=>r.m==='duo'?'DUO':'SOLO',mx=r=>String(r.n).startsWith('[BR] ')?35:r.
 const cnt=r=>MPF.rm.slots(r).filter(Boolean).length;
 const rules=r=>['OBJETIVO '+r.r,r.g?'PODE ASSISTIR':'',r.v?'PRIVADA':'PÚBLICA'].filter(Boolean).join(' · ');
 const onl=()=>!!(window.MPF&&MPF.rm&&MPF.online&&MPF.online());
-const onlMsg=()=>{try{return ST&&ST.on&&window.firebase&&firebase.auth&&firebase.auth().currentUser?'ERRO AO CONECTAR AO SERVIDOR':'ENTRE NA CONTA ONLINE PRIMEIRO'}catch(e){return'SEM CONEXÃO ONLINE'}};
+const onlMsg=()=>{try{return ST&&ST.on&&window.firebase&&firebase.auth&&firebase.auth().currentUser?'FIREBASE RECUSOU A CONEXÃO ONLINE':'ENTRE NA CONTA ONLINE PRIMEIRO'}catch(e){return'SEM CONEXÃO ONLINE'}};
 const myId=()=>String(AFS.me);
 const vbs=()=>VBX.replace('width="22" height="22"','width="18" height="18"').replace('top:-9px;right:-9px','top:-7px;right:-7px');
 const vbi=(id)=>window.vbT(VBX.replace('position:absolute;top:-9px;right:-9px;z-index:2;','vertical-align:middle;margin-left:10px;flex:none;').replace('width="22" height="22"','width="32" height="32"'),id);
@@ -6014,7 +6014,7 @@ return`<div class="rrw" style="top:${i*142}px">${thumb(260,122)}
   <div class="a tx" style="left:790px;top:24px;font-size:32px">BR RANQUEADO</div><div class="a tx" style="left:790px;top:78px;font-size:22px;width:740px;color:#ffc107;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${rules(r)}</div>
   <div class="a tx" style="left:1110px;top:24px;font-size:32px">${r.m==='duo'?'DUO 2V2':'SOLO 1V1'}</div><div class="a tx" style="left:1340px;top:28px;font-size:26px;color:${full?'#ff6a6a':'#7dff9a'}">${full?'CHEIA':'VAGAS '+(m-c)+'/'+m}</div>
   <button class="rsm a" data-a="${full?(r.g?'rm_watch:'+r.id:'soon'):'rm_join:'+r.id}" style="left:1550px;width:165px;font-size:26px;white-space:nowrap;${full&&!r.g?'background:#3a3a46;color:#8d8c99':r.pw?'background:#ffc107;color:#1a1208;text-shadow:none;font-weight:700':''}">${full?(r.g?'ASSISTIR':'CHEIA'):r.pw?'🔒 ENTRAR':'ENTRAR'}</button></div>`}).join('');
-const msg=RM.err==='off'?'SEM CONEXÃO ONLINE':RM.err==='perm'?'ERRO ONLINE':RM.q&&RM.q.length===9?'TOQUE NA LUPA PARA BUSCAR A SALA':'NENHUMA SALA PÚBLICA AGORA';
+const msg=RM.err==='off'?'SEM CONEXÃO ONLINE':RM.err==='perm'?'SEM PERMISSÃO NO FIREBASE':RM.q&&RM.q.length===9?'TOQUE NA LUPA PARA BUSCAR A SALA':'NENHUMA SALA PÚBLICA AGORA';
 return rows||`<div class="a tx" style="left:0;top:230px;width:1730px;text-align:center;font-size:40px;color:#9b9aa8">${msg}<br><br><span style="font-size:28px">SALAS PRIVADAS: DIGITE O ID E A SENHA, OU ENTRE POR CONVITE</span></div>`}
 function rmList(){
 $('nlRmS').innerHTML=hdr('PERSONALIZADA','rm_back')+`
@@ -6087,7 +6087,7 @@ function specRoom(id,pw,invited){
 if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 if(RM.cur)dropRoom();RM.busy=1;
 MPF.rm.joinSpec(id,pw,!!invited,(r,err)=>{RM.busy=0;
-if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='nospec'?'SALA NÃO PERMITE ESPECTADORES':err==='started'?'PARTIDA JÁ COMEÇOU':err==='sfull'?'LISTA DE ESPECTADORES CHEIA':err==='in'?'VOCÊ JÁ ESTÁ NA SALA':err==='none'?'SALA NÃO ENCONTRADA':err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
+if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='nospec'?'SALA NÃO PERMITE ESPECTADORES':err==='started'?'PARTIDA JÁ COMEÇOU':err==='sfull'?'LISTA DE ESPECTADORES CHEIA':err==='in'?'VOCÊ JÁ ESTÁ NA SALA':err==='none'?'SALA NÃO ENCONTRADA':err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'SEM PERMISSÃO NO FIREBASE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
 RM.myPw='';const q=$('nlRq');if(q)q.style.display='none';enterRoom(r);say('VOCÊ ENTROU COMO ESPECTADOR')})}
 function enterRoom(r){RM.cur=r;RM.started='';MPF.rm.watch(r.id,onRoom);rpg('nlRo')}
 function dropRoom(msg){try{rchatStop()}catch(e){}clearTimeout(RM.nullT);clearTimeout(RM.outT);RM.nullT=0;RM.outT=0;RM.leaving=1;try{MPF.rm.leave()}catch(e){}RM.cur=null;RM.leaving=0;if(msg)say(msg)}
@@ -6136,14 +6136,14 @@ function joinRoom(id,pw,invited){
 if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 if(RM.cur)dropRoom();RM.busy=1;
 MPF.rm.join(id,pw,!!invited,(r,err)=>{RM.busy=0;
-if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='full'?'SALA CHEIA':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='started'?'PARTIDA JÁ COMEÇOU':err==='none'?'SALA NÃO ENCONTRADA':err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
+if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='full'?'SALA CHEIA':err==='ban'?'VOCÊ FOI REMOVIDO DESTA SALA':err==='started'?'PARTIDA JÁ COMEÇOU':err==='none'?'SALA NÃO ENCONTRADA':err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'SEM PERMISSÃO NO FIREBASE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
 RM.myPw='';const q=$('nlRq');if(q)q.style.display='none';enterRoom(r)})}
 function rmWatch(id){
 id=String(id||'');if(!/^[0-9]{9}$/.test(id)){say('DIGITE O ID DA SALA');return}
 if(RM.busy)return;if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 RM.busy=1;
 MPF.rm.get(id,(r,err)=>{RM.busy=0;
-if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA');return}
+if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'SEM PERMISSÃO NO FIREBASE':'SALA NÃO ENCONTRADA');return}
 if(!r.g){say('SALA NÃO PERMITE ESPECTADORES');return}
 const w=String(r.n).startsWith('[BR] ')?null:MPF.rm.watchPlan(r);if(!w){if(r.pw)askPw(r.id,true);else specRoom(r.id,'',false);return}
 if(w.ids.indexOf(myId())>=0){say('VOCÊ JÁ ESTÁ NESTA PARTIDA');return}
@@ -6173,9 +6173,9 @@ else if(k==='back')rpg(null)
 else if(k==='flt'){RM.flt=(RM.flt+1)%3;rmList()}
 else if(k==='ref'){RM.q='';RM.found=null;rmList();rmSub();say('ATUALIZADO')}
 else if(k==='find'){if(!RM.q){rmRowsPaint();return}if(!onl()){say(onlMsg());return}
-MPF.rm.get(RM.q,(r,err)=>{RM.found=r;rmRowsPaint();if(!r)say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA')})}
+MPF.rm.get(RM.q,(r,err)=>{RM.found=r;rmRowsPaint();if(!r)say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'SEM PERMISSÃO NO FIREBASE':'SALA NÃO ENCONTRADA')})}
 else if(k==='quick'){if(!RM.q||RM.q.length!==9){say('DIGITE O ID DA SALA');return}if(!onl()){say(onlMsg());return}
-MPF.rm.get(RM.q,(r,err)=>{if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':'SALA NÃO ENCONTRADA');return}RM.found=r;rmRowsPaint();if(cnt(r)>=mx(r))say('SALA CHEIA');else if(r.pw)askPw(r.id);else joinRoom(r.id,'',false)})}
+MPF.rm.get(RM.q,(r,err)=>{if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'SEM PERMISSÃO NO FIREBASE':'SALA NÃO ENCONTRADA');return}RM.found=r;rmRowsPaint();if(cnt(r)>=mx(r))say('SALA CHEIA');else if(r.pw)askPw(r.id);else joinRoom(r.id,'',false)})}
 else if(k==='watch')rmWatch(/^[0-9]{9}$/.test(v)?v:RM.q)
 else if(k==='new'){if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}RM.dr=newDr();rpg('nlRc')}
 else if(k==='cx')rpg('nlRm')
@@ -6186,7 +6186,7 @@ else if(k==='rd'){RM.dr.rounds=Math.max(1,Math.min(15,RM.dr.rounds+(+v)));rmCrea
 else if(k==='ok'){if(RM.busy)return;if(RM.dr&&RM.dr.map==='a1'){if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}MAP='cs';window.NLROOM=null;rpg(null);paint();document.getElementById('start').click();return}if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say(onlMsg());return}
 const d=RM.dr,priv=!!d.priv,pw=priv?(d.pw||'').trim():'';if(priv&&!pw){say('ESCOLHA UMA SENHA PARA A SALA PRIVADA');return}if(RM.cur)dropRoom();RM.busy=1;
 const br=d.map==='br';MPF.rm.create({name:(br?'[BR] ':'')+((d.name||'').trim()||'SALA'),pw:pw,mode:br?'duo':d.mode,rounds:d.rounds,spec:d.spec!==false,priv:priv},(r,err)=>{RM.busy=0;
-	if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO CRIAR SALA');return}
+	if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'SEM PERMISSÃO NO FIREBASE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO CRIAR SALA');return}
 RM.myPw=pw;enterRoom(r);say('SALA CRIADA')})}
 else if(k==='join'){const r=(RM.found&&RM.found.id===v?RM.found:null)||(RM.list||[]).find(x=>x.id===v);if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(r.pw)askPw(v);else joinRoom(r.id,'',false)}
 else if(k==='pwx'){$('nlRq').style.display='none'}
@@ -6194,14 +6194,14 @@ else if(k==='pwok'){const pw=($('nlRqI').value||'').trim();if(!pw){say('DIGITE A
 else if(k==='rx'){dropRoom();rpg('nlRm')}
 else if(k==='copy'){try{navigator.clipboard.writeText(RM.cur.id)}catch(e){}say('ID COPIADO')}
 else if(k==='rdy'){const r=RM.cur;if(!r)return;const me=MPF.rm.slots(r).find(x=>x&&x.id===myId());MPF.rm.ready(!(me&&me.rd),ok=>{if(!ok)say('ERRO')})}
-else if(k==='sp'){const r=RM.cur;if(!r)return;if(MPF.rm.isSpec()){say('TOQUE EM UMA VAGA PARA JOGAR');return}MPF.rm.toSpec((ok,er)=>say(ok?'VOCÊ ESTÁ ASSISTINDO':er==='perm'?'ERRO ONLINE':er==='nospec'?'SALA NÃO PERMITE ESPECTADORES':'NÃO FOI POSSÍVEL ASSISTIR'))}
+else if(k==='sp'){const r=RM.cur;if(!r)return;if(MPF.rm.isSpec()){say('TOQUE EM UMA VAGA PARA JOGAR');return}MPF.rm.toSpec((ok,er)=>say(ok?'VOCÊ ESTÁ ASSISTINDO':er==='perm'?'SEM PERMISSÃO NO FIREBASE':er==='nospec'?'SALA NÃO PERMITE ESPECTADORES':'NÃO FOI POSSÍVEL ASSISTIR'))}
 else if(k==='mv'){if(!RM.cur)return;MPF.rm.move(+v,ok=>{if(!ok)say('VAGA OCUPADA')})}
 else if(k==='invo'){if(!onl()){say(onlMsg());return}rmInv()}
 else if(k==='invx'){const o=$('nlRi');if(o)o.style.display='none';clearInterval(window.__rmInvTimer);window.__rmInvTimer=null;rmRoom()}
-else if(k==='inv'){const r=RM.cur;if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(!MPF.isOn(v)){say('AMIGO OFFLINE');return}MPF.rm.invite(String(v),(ok,er)=>say(ok?'CONVITE ENVIADO':er==='perm'?'ERRO ONLINE':'ERRO AO CONVIDAR'))}
+else if(k==='inv'){const r=RM.cur;if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(!MPF.isOn(v)){say('AMIGO OFFLINE');return}MPF.rm.invite(String(v),(ok,er)=>say(ok?'CONVITE ENVIADO':er==='perm'?'SEM PERMISSÃO NO FIREBASE':'ERRO AO CONVIDAR'))}
 else if(k==='go'){const r=RM.cur;if(!r)return;if(String(r.h)!==myId()){say('AGUARDANDO O ANFITRIÃO');return}if(RM.busy)return;
 if(MPF.rm.slots(r).some(x=>x&&x.id!==myId()&&!x.rd)){say('NEM TODOS ESTÃO PRONTOS');return}RM.busy=1;
-MPF.rm.start((plan,err)=>{RM.busy=0;if(err==='spec')return;if(err){say(err==='ready'?'NEM TODOS ESTÃO PRONTOS':err==='need2'?'PRECISA DE 2 JOGADORES PARA VOCÊ ASSISTIR':err==='perm'?'ERRO ONLINE':'ERRO AO DECOLAR');return}rmLaunch(RM.cur||r,plan)})}}
+MPF.rm.start((plan,err)=>{RM.busy=0;if(err==='spec')return;if(err){say(err==='ready'?'NEM TODOS ESTÃO PRONTOS':err==='need2'?'PRECISA DE 2 JOGADORES PARA VOCÊ ASSISTIR':err==='perm'?'SEM PERMISSÃO NO FIREBASE':'ERRO AO DECOLAR');return}rmLaunch(RM.cur||r,plan)})}}
 const PS_N=50,PS_XP=200,PS_PREM=600,PS_LV=60,PS_KEY='mf_pass3',PS_OLD='mf_pass',PS_OLD2='mf_pass2',PS_OLD3='mf_pass3a';
 const PS_SEASON=4;let PS={x:0,p:0,c:{},s:PS_SEASON},psFirst=0,psAsk={k:'',t:0};
 const psLoad=()=>{try{const q=JSON.parse(localStorage.getItem(PS_KEY)||'null');if(q&&q.s===PS_SEASON){PS.x=Math.max(0,Math.floor(+q.x)||0);PS.p=q.p?1:0;PS.c=q.c&&typeof q.c==='object'?q.c:{};PS.s=PS_SEASON}else if(q){try{const a0=JSON.parse(localStorage.getItem(PS_OLD3)||'null')||{},cc=Object.assign({},a0.c||{},q.c&&typeof q.c==='object'?q.c:{});localStorage.setItem(PS_OLD3,JSON.stringify({x:Math.max(Math.floor(+a0.x)||0,Math.floor(+q.x)||0),p:(a0.p||q.p)?1:0,c:cc}))}catch(e){}PS.x=0;PS.p=0;PS.c={};PS.s=PS_SEASON;try{localStorage.setItem(PS_KEY,JSON.stringify(PS))}catch(e){}}}catch(e){}};psLoad();window.__psLoad=psLoad;
@@ -6983,7 +6983,7 @@ function chatClose(){CHO=false;CH.style.display='none';try{CH.querySelector('#ch
 function chatAdd(me,n,x,id){chatKey();CHH.push({me:me,n:n,x:x,id:String(id||'')});if(CHH.length>100)CHH.shift();CHB[me?0:1]={x:x,t:Date.now()};if(!me&&!CHO)CHUN++;if(CHO)chatPaint();chatPrev()}
 function chatSend(){const inp=CH.querySelector('#chIn');let x=String(inp.value||'').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);if(!x)return;
 const ST=window.GCSTATUS||say;
-if(CHRM){if(!RCH.id)return;if(Date.now()-CHLAST<800)return;if(!onl()){say('SEM CONEXÃO');return}CHLAST=Date.now();inp.value='';MPF.rm.chatSend(RCH.id,x,(ok,perm)=>{if(!ok)say(perm?'ERRO ONLINE':'FALHOU ENVIAR')});return}
+if(CHRM){if(!RCH.id)return;if(Date.now()-CHLAST<800)return;if(!onl()){say('SEM CONEXÃO');return}CHLAST=Date.now();inp.value='';MPF.rm.chatSend(RCH.id,x,(ok,perm)=>{if(!ok)say(perm?'SEM PERMISSÃO NO FIREBASE':'FALHOU ENVIAR')});return}
 if(!(TEAM||botOn)){ST('ENTRE EM UMA EQUIPE PRIMEIRO');return}
 if(Date.now()-CHLAST<2500){ST('AGUARDE UM POUCO...');return}
 const raw=x;if(window.GCENSOR)x=window.GCENSOR(x);if(x===window.__tcLast&&Date.now()-CHLAST<15000){ST('NÃO REPITA A MENSAGEM');return}
@@ -11989,7 +11989,7 @@ function add(k,v){if(!v||SEEN[k])return;SEEN[k]=1;var id=String(v.i||''),x=censo
 MSG.push({k:k,i:id,n:n,x:x,t:+v.t||0});if(MSG.length>60)MSG.shift();
 var on=vis()&&MODE==='global';if(id!==me()&&!on){UNREAD++;tabStyle()}needAv(id);if(on)paint()}
 function listen(){if(REF)return;var S=soc();if(!S)return;
-try{REF=S.child(GCP).limitToLast(60);REF.on('child_added',function(s){add(s.key,s.val())},function(){REF=null;status('ERRO ONLINE')});
+try{REF=S.child(GCP).limitToLast(60);REF.on('child_added',function(s){add(s.key,s.val())},function(){REF=null;status('SEM PERMISSÃO NO FIREBASE')});
 if(!PRUNED){PRUNED=true;S.child(GCP).orderByChild('t').endAt(Date.now()-864e5).limitToFirst(25).once('value').then(function(s){s.forEach(function(c){c.ref.remove().catch(function(){})})}).catch(function(){})}}catch(e){REF=null}}
 setInterval(listen,1500);
 function send(){var S=soc();if(!S){status('SEM CONEXÃO ONLINE');return}
@@ -12000,7 +12000,7 @@ var x=censor(raw);if(x===LASTTXT&&now-LASTSEND<15000){status('NÃO REPITA A MENS
 LASTSEND=now;LASTTXT=x;IN.value='';
 if(x!==raw)status('PALAVRÃO CENSURADO');
 var TT=Date.now();S.child(GCP).push({i:me(),n:censor(myName()),x:x,t:TT,b:GCSIG(me(),TT,x)}).catch(function(e){
-var p=e&&/permission|denied/i.test(String(e.code||e.message||e));status(p?'ERRO ONLINE':'ERRO AO ENVIAR')})}
+var p=e&&/permission|denied/i.test(String(e.code||e.message||e));status(p?'SEM PERMISSÃO NO FIREBASE':'ERRO AO ENVIAR')})}
 GROW.addEventListener('click',function(e){if(e.target.closest('#gcS'))send()});
 IN.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send()}});
 [GL,TL].forEach(function(Lx){Lx.addEventListener('click',function(e){var t=e.target.closest('[data-p]');if(!t)return;var id=t.getAttribute('data-p'),n=t.getAttribute('data-n');
