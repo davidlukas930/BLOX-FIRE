@@ -8067,7 +8067,7 @@ rdBox.id='rdb';
 barCd.style.cssText="display:none;text-align:center;pointer-events:none;font-size:calc(var(--s)*.4);color:#ff2b1c;text-shadow:calc(var(--s)*.035) calc(var(--s)*.035) 0 #000;line-height:1;margin-bottom:calc(var(--s)*.08)";
 rdBox.querySelector('#sbM').insertBefore(barCd,rdBox.querySelector('#sbM').firstChild);
 const hpT=hpBox.querySelector('.t'),hpF=hpBox.querySelector('.f');
-const hurtEl=mkDom("position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(255,30,30,.55) 100%)");
+const hurtEl=mkDom("display:none;position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;background:transparent");
 let PHP=200,mTm=[];
 const later=(f,ms)=>{const w=()=>{if(window.__photo)mTm.push(setTimeout(w,150));else f()};mTm.push(setTimeout(w,ms))};
 const NAMES=['Pedro_BR','LucasFF','Gui7','NinjaPixel','Mari_Gamer','KillerBlock','Davi_XP','Thiago.ff'];
