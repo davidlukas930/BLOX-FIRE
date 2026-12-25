@@ -7159,11 +7159,18 @@ function aErr(e){if(typeof e==='string')return e;var c=String((e&&(e.code||e.mes
  if(/popup/.test(c))return'LOGIN CANCELADO OU JANELA BLOQUEADA';
  if(/too-many/.test(c))return'MUITAS TENTATIVAS. AGUARDE';
  return'NÃO FOI POSSÍVEL AGORA, TENTE DE NOVO'}
-function aInit(){
- if(aDb)return true;
- try{
-  if(!window.firebase||!firebase.auth||!firebase.database)return false;
-  aApp=firebase.apps.filter(function(a){return a.name==='adm'})[0]||firebase.initializeApp(CFGA,'adm');
+	function aInit(){
+	 if(aDb)return true;
+	 try{
+	  if(!window.firebase||!firebase.auth||!firebase.database)return false;
+	  if(typeof auth!=='undefined'&&auth&&auth.currentUser&&admEmail(auth.currentUser.email)){
+	   aAuth=auth;aDb=(typeof db!=='undefined'&&db)||firebase.database();
+	   aDb.ref('.info/connected').on('value',function(s){aOnline=!!s.val();aPaint()});
+	   aDb.ref('.info/serverTimeOffset').on('value',function(s){aOff=+s.val()||0});
+	   aAuth.onAuthStateChanged(function(){aPaint()});
+	   return true
+	  }
+	  aApp=firebase.apps.filter(function(a){return a.name==='adm'})[0]||firebase.initializeApp(CFGA,'adm');
   aAuth=aApp.auth();aDb=aApp.database();
   aDb.ref('.info/connected').on('value',function(s){aOnline=!!s.val();aPaint()});
   aDb.ref('.info/serverTimeOffset').on('value',function(s){aOff=+s.val()||0});
