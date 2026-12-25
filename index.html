@@ -7160,7 +7160,10 @@ function aErr(e){if(typeof e==='string')return e;var c=String((e&&(e.code||e.mes
  if(/too-many/.test(c))return'MUITAS TENTATIVAS. AGUARDE';
  return'NÃO FOI POSSÍVEL AGORA, TENTE DE NOVO'}
 	function aInit(){
-	 if(aDb)return true;
+	 if(aDb){
+	  if(typeof auth!=='undefined'&&auth&&auth.currentUser&&admEmail(auth.currentUser.email)&&aAuth!==auth){aAuth=auth;aDb=(typeof db!=='undefined'&&db)||firebase.database()}
+	  return true
+	 }
 	 try{
 	  if(!window.firebase||!firebase.auth||!firebase.database)return false;
 	  if(typeof auth!=='undefined'&&auth&&auth.currentUser&&admEmail(auth.currentUser.email)){
