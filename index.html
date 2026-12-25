@@ -8131,7 +8131,7 @@ setTimeout(()=>{try{window.__verRefresh&&__verRefresh()}catch(e){}},300);
 setInterval(()=>{try{document.body.classList.toggle('refshop',window.__gst==='game'&&window.NLMAP==='ref'&&!window.__WATCH&&BAR.on&&BAR.t>0&&PHP>0)}catch(e){}},150);
 {const b=document.getElementById('med');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!document.body.classList.contains('hedit'))medUse()})}
 setInterval(()=>{try{medPaint()}catch(e){}},150);
-function hurtPlayer(n,src){if(!AR.on||AR.end||PHP<=0)return;PHP=Math.max(0,PHP-n);window.GA&&GA.ev('hurt',n);if(PHP>0)glooAutoHit(src);paintHP();hurtEl.style.opacity=1;setTimeout(()=>{hurtEl.style.opacity=0},130);
+function hurtPlayer(n,src){if(!AR.on||AR.end||PHP<=0)return;PHP=Math.max(0,PHP-n);window.GA&&GA.ev('hurt',n);paintHP();hurtEl.style.opacity=1;setTimeout(()=>{hurtEl.style.opacity=0},130);
 if(PHP<=0){window.__spec=true;window.__kcU=performance.now()+3500;try{WeaponShopUI.died()}catch(e){}if(window.MST)MST.dd=(MST.dd||0)+1;specI=0;checkEnd();}}
 function oppPush(x,z){x=Math.max(-HX+.6,Math.min(HX-.6,x));z=Math.max(-HZ+.6,Math.min(HZ-.6,z));
 for(let it=0;it<4;it++)for(const b of COL){const cx=Math.max(b.x0,Math.min(b.x1,x)),cz=Math.max(b.z0,Math.min(b.z1,z)),dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz;
