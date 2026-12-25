@@ -7190,12 +7190,15 @@ function aPaint(){try{var ok=isAdm(),a=g('pn-lgx'),b=g('pn-dsx'),t=g('pn-dcs');i
 	function guard(b,stId,fn){
 	 var run=function(){
 	  if(!aAuth||!aDb)return say(stId,'SEM INTERNET: RECARREGUE A PÁGINA',false);
-	  if(!aOnline)return say(stId,'SEM CONEXÃO ONLINE',false);
 	  if(!isAdm()){aPaint();var em=admWho();return say(stId,em?'A CONTA '+em+' NÃO É A ADMINISTRADORA. SAIA E ENTRE COM O GMAIL DO DONO':'ENTRE COM O GMAIL DO ADMINISTRADOR',false)}
-	  var p;try{p=fn(b)}catch(e){return say(stId,aErr(e),false)}
-	  if(!p)return;b.disabled=true;say(stId,'ENVIANDO…');
-	  Promise.race([p,new Promise(function(_,r){setTimeout(function(){r('SEM RESPOSTA DO SERVIDOR. CONFIRA ANTES DE REPETIR')},15000)})])
-	   .then(function(t){say(stId,t,true)},function(e){say(stId,aErr(e),false)}).then(function(){b.disabled=false})};
+	  var run2=function(){
+	   var p;try{p=fn(b)}catch(e){return say(stId,aErr(e),false)}
+	   if(!p)return;b.disabled=true;say(stId,'ENVIANDO…');
+	   Promise.race([p,new Promise(function(_,r){setTimeout(function(){r('SEM RESPOSTA DO SERVIDOR. CONFIRA ANTES DE REPETIR')},15000)})])
+	    .then(function(t){say(stId,t,true)},function(e){say(stId,aErr(e),false)}).then(function(){b.disabled=false})};
+	  if(aOnline)return run2();
+	  say(stId,'VERIFICANDO CONEXÃO…');
+	  aDb.ref('.info/connected').once('value').then(function(s){if(s.val()){aOnline=true;try{aPaint()}catch(e){}return run2()}say(stId,'SEM CONEXÃO ONLINE',false)},function(){say(stId,'SEM CONEXÃO ONLINE',false)})};
 	 if(aAuth&&aDb)return run();
 	 say(stId,'VERIFICANDO CONTA…');aEnsure().then(run)}
 function twice(b,stId){if(armed[b.id]&&Date.now()-armed[b.id]<6000){armed[b.id]=0;return true}armed[b.id]=Date.now();say(stId,'TOQUE DE NOVO PARA CONFIRMAR');return false}
