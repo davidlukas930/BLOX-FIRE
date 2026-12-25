@@ -6185,7 +6185,7 @@ else if(k==='rd'){RM.dr.rounds=Math.max(1,Math.min(15,RM.dr.rounds+(+v)));rmCrea
 else if(k==='ok'){if(RM.busy)return;if(RM.dr&&RM.dr.map==='a1'){if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}MAP='cs';window.NLROOM=null;rpg(null);paint();document.getElementById('start').click();return}if(TEAM){say('SAIA DA EQUIPE PRIMEIRO');return}if(!onl()){say('SEM CONEXÃO ONLINE');return}
 const d=RM.dr,priv=!!d.priv,pw=priv?(d.pw||'').trim():'';if(priv&&!pw){say('ESCOLHA UMA SENHA PARA A SALA PRIVADA');return}if(RM.cur)dropRoom();RM.busy=1;
 const br=d.map==='br';MPF.rm.create({name:(br?'[BR] ':'')+((d.name||'').trim()||'SALA'),pw:pw,mode:br?'duo':d.mode,rounds:d.rounds,spec:d.spec!==false,priv:priv},(r,err)=>{RM.busy=0;
-if(!r){say(err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO CRIAR SALA');return}
+	if(!r){say(err==='auth'?'ENTRE NA CONTA ONLINE PRIMEIRO':err==='perm'?'ERRO ONLINE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO CRIAR SALA');return}
 RM.myPw=pw;enterRoom(r);say('SALA CRIADA')})}
 else if(k==='join'){const r=(RM.found&&RM.found.id===v?RM.found:null)||(RM.list||[]).find(x=>x.id===v);if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(r.pw)askPw(v);else joinRoom(r.id,'',false)}
 else if(k==='pwx'){$('nlRq').style.display='none'}
@@ -10848,6 +10848,14 @@ function rmSlots(v){var c=rmCap(v),o=[];for(var i=0;i<c;i++){var x=v&&v.p?v.p[i]
 function rmFix(s){var v=s.val();if(!v||typeof v!=='object')return null;v.id=String(s.key);return v}
 function rmPerm(e){return/permission/i.test(String((e&&(e.code||e.message))||e))}
 function rmHash(rid,pw){return sha256('mf:'+rid+':'+String(pw))}
+function rmAuth(cb){
+try{
+var au=window.firebase&&firebase.auth&&firebase.auth();
+if(!au||au.currentUser)return cb('');
+var done=0,un=au.onAuthStateChanged(function(u){if(done)return;done=1;try{un&&un()}catch(e){}cb(u?'':'auth')});
+setTimeout(function(){if(done)return;done=1;try{un&&un()}catch(e){}cb(au.currentUser?'':'auth')},2500);
+}catch(e){cb('')}
+}
 MPF.rm={
 slots:rmSlots,cap:rmCap,now:function(){return sNow()},
 list:function(cb){
@@ -10862,6 +10870,7 @@ SOC.child('rooms/'+id).once('value').then(function(s){var v=rmFix(s);cb(v&&sNow(
 },
 create:function(d,cb){
 if(!SOC||!AX())return cb(null,'off');
+var again=function(){
 var me=String(AX().AFS.me),id=String(300000000+Math.floor(Math.random()*99999999)),pw=String(d.pw||'').trim().slice(0,12);
 SOC.child('rooms/'+id).once('value').then(function(s){
 if(s.exists())return MPF.rm.create(d,cb);
@@ -10874,6 +10883,7 @@ var rr=SOC.child('rooms/'+id);rr.onDisconnect().remove();
 clearInterval(RMX.hb);RMX.hb=setInterval(function(){if(RMX.rid===id&&RMX.host)SOC.child('rooms/'+id+'/t').set(sNow()).catch(function(){})},8000);
 cb(room,'')})
 }).catch(function(e){['rpk','rhk'].forEach(function(k){try{SOC.child(k+'/'+id).remove()}catch(x){}});cb(null,rmPerm(e)?'perm':'err')})
+};rmAuth(function(e){if(e)return cb(null,e);again()})
 },
 join:function(id,pw,invited,cb){
 if(!SOC||!AX())return cb(null,'off');
