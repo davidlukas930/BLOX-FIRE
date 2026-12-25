@@ -7162,22 +7162,26 @@ function aErr(e){if(typeof e==='string')return e;var c=String((e&&(e.code||e.mes
  return'NÃO FOI POSSÍVEL AGORA, TENTE DE NOVO'}
 	/* ---- SESSÃO ADM: usa SEMPRE a mesma sessão Firebase do jogo (nunca uma instância separada) ---- */
 	var aP=null,aWire=false;
-	function aSdk(){try{if(typeof sdk==='function'&&typeof authReady==='function')return sdk().then(authReady);if(window.firebase&&firebase.apps.length&&firebase.auth&&firebase.database)return Promise.resolve()}catch(e){}return Promise.reject(new Error('net'))}
+	function aLoad(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('net'))};document.head.appendChild(s)})}
+	function aSdk(){if(window.firebase&&firebase.auth&&firebase.database)return Promise.resolve();
+	 var B='https://www.gstatic.com/firebasejs/10.14.1/';
+	 return aLoad(B+'firebase-app-compat.js').then(function(){return Promise.all([aLoad(B+'firebase-auth-compat.js'),aLoad(B+'firebase-database-compat.js')])})}
+	function aAuthWait(){return new Promise(function(r){var A=aAuth,fin=false,o;function done(){if(fin)return;fin=true;clearTimeout(t);try{o&&o()}catch(e){}r()}
+	 var t=setTimeout(done,5000);try{o=A.onAuthStateChanged(function(){done()},function(){done()})}catch(e){done()}})}
 	function aEnsure(){
-	 if(aAuth&&aAuth===auth&&aDb)return Promise.resolve(true);
+	 if(aAuth&&aDb)return Promise.resolve(true);
 	 if(aP&&aP.pending)return aP.pending;
 	 var pr=aSdk().then(function(){
-	  if(!auth||!firebase.database)throw new Error('sdk');
-	  aAuth=auth;aDb=db||firebase.database();aApp=null;
+	  if(!firebase.apps.length)firebase.initializeApp(CFGA);
+	  aAuth=firebase.auth();aDb=firebase.database();aApp=null;
 	  if(!aWire){aWire=true;
-	   aDb.ref('.info/connected').on('value',function(s){aOnline=!!s.val();aPaint()},function(){});
+	   aDb.ref('.info/connected').on('value',function(s){aOnline=!!s.val();try{aPaint()}catch(e){}try{aAdmPaint()}catch(e){}},function(){});
 	   aDb.ref('.info/serverTimeOffset').on('value',function(s){aOff=+s.val()||0},function(){});
 	   aAuth.onAuthStateChanged(function(){try{aAdmPaint()}catch(e){}try{aPaint()}catch(e){}})}
-	  try{aAdmPaint()}catch(e){}try{aPaint()}catch(e){}
-	  return true}).catch(function(){return false});
+	  return aAuthWait()}).then(function(){try{aAdmPaint()}catch(e){}try{aPaint()}catch(e){}return true},function(){aAuth=aDb=null;return false});
 	 aP={pending:pr};pr.then(function(ok){aP=ok?{ready:true}:null;return ok});
 	 return pr}
-	function aInit(){if(aAuth&&aAuth===auth&&aDb)return true;aEnsure();return!!(aAuth&&aAuth===auth&&aDb)}
+	function aInit(){if(aAuth&&aDb)return true;aEnsure();return!!(aAuth&&aDb)}
 	function admWho(){try{var u=aAuth&&aAuth.currentUser;return u?String(u.email||'').trim().toLowerCase():''}catch(e){return''}}
 	function admStatus(){var em=admWho();if(isAdm())return{t:'● CONECTADO COMO '+em,c:'#3ddc84'};if(!aOnline)return{t:'● SEM CONEXÃO',c:'#8a8896'};if(em)return{t:'● CONTA '+em+' NÃO É ADMINISTRADORA',c:'#ff6a5a'};return{t:'● ENTRE COM O GMAIL DO ADMINISTRADOR',c:'#ffc107'}}
 	function aAdmPaint(){try{var s=admStatus(),w=g('admWho'),m=g('admMsg'),n=g('admNote');if(w)w.textContent=admWho()?'CONTA ATUAL: '+admWho():'NENHUMA CONTA CONECTADA';if(w)w.style.color=admWho()&&!isAdm()?'#ff6a5a':'#b9b1d6';if(m&&!m.dataset.busy){m.textContent=s.t;m.style.color=s.c}if(n)n.style.display=admWho()&&!isAdm()?'inline-block':'none'}catch(e){}}
@@ -7191,7 +7195,7 @@ function aPaint(){try{var ok=isAdm(),a=g('pn-lgx'),b=g('pn-dsx'),t=g('pn-dcs');i
 	  if(!p)return;b.disabled=true;say(stId,'ENVIANDO…');
 	  Promise.race([p,new Promise(function(_,r){setTimeout(function(){r('SEM RESPOSTA DO SERVIDOR. CONFIRA ANTES DE REPETIR')},15000)})])
 	   .then(function(t){say(stId,t,true)},function(e){say(stId,aErr(e),false)}).then(function(){b.disabled=false})};
-	 if(aAuth&&aAuth===auth&&aDb)return run();
+	 if(aAuth&&aDb)return run();
 	 say(stId,'VERIFICANDO CONTA…');aEnsure().then(run)}
 function twice(b,stId){if(armed[b.id]&&Date.now()-armed[b.id]<6000){armed[b.id]=0;return true}armed[b.id]=Date.now();say(stId,'TOQUE DE NOVO PARA CONFIRMAR');return false}
 function pid(f){var id=g(f).value.replace(/\D/g,'');if(!/^[0-9]{6,10}$/.test(id))throw'ID INVÁLIDO (6 A 10 NÚMEROS)';return id}
@@ -7445,7 +7449,7 @@ function gate(cb){
 	 var em=o.querySelector('#admEmail'),pw=o.querySelector('#admPass'),msg=o.querySelector('#admMsg'),ent=o.querySelector('#admEnter');
 	 function setMsg(t,c,busy){msg.textContent=t;msg.style.color=c||'#ffc107';if(busy)msg.dataset.busy='1';else delete msg.dataset.busy}
 	 function fechar(){o.remove()}
-	 function sucesso(){setMsg('CONTA ADMINISTRADORA CONECTADA ✔','#3ddc84',true);setTimeout(function(){fechar();aPaint();done()},400)}
+	 function sucesso(sync){if(sync){setMsg('CONTA ADMINISTRADORA CONECTADA ✔ · RECARREGANDO O JOGO (TOQUE EM ENTRAR PARA SALVAR)','#3ddc84',true);return setTimeout(function(){location.reload()},1600)}setMsg('CONTA ADMINISTRADORA CONECTADA ✔','#3ddc84',true);setTimeout(function(){fechar();aPaint();done()},400)}
 	 o.querySelector('#admCancel').onclick=fechar;
 	 o.querySelector('#admOut').onclick=function(){if(!aAuth)return;setMsg('SAINDO…','#ffc107',true);aAuth.signOut().catch(function(){}).then(function(){setMsg('SAIU. ENTRE COM O GMAIL DO DONO.','#ffc107');em.focus()})};
 	 function go(){if(!aAuth){setMsg('SEM CONEXÃO COM O SERVIDOR. AGUARDE E TENTE DE NOVO','#ff6a5a');return aEnsure().then(aAdmPaint)}
@@ -7454,8 +7458,7 @@ function gate(cb){
 	  ent.disabled=true;setMsg('ENTRANDO…','#ffc107',true);
 	  aAuth.signInWithEmailAndPassword(e,p).then(function(cr){
 	   var u=cr&&cr.user;if(!u||!admEmail(u.email)){ent.disabled=false;setMsg('A CONTA '+(u?u.email:e)+' NÃO É A ADMINISTRADORA','#ff6a5a');try{aAdmPaint()}catch(x){}return}
-	   pw.value='';var s=null;try{s=typeof sync==='function'?sync(u):null}catch(x){}
-	   return Promise.resolve(s).catch(function(){}).then(sucesso)
+	   pw.value='';sucesso(true)
 	  },function(x){ent.disabled=false;setMsg(aErr(x),'#ff6a5a')})}
 	 ent.onclick=go;pw.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 	 setMsg('VERIFICANDO CONTA…');
