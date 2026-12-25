@@ -10808,11 +10808,18 @@ MPF.sorteHist=function(o){var m=sorteMe();if(!m)return;
 SOC.child('sorte/'+m+'/h').push({p:String(o.p).slice(0,16),c:Math.max(0,Math.min(1000,Math.floor(+o.c||0))),b:String(o.b||'s').slice(0,1),t:Date.now()}).catch(function(){})};
 MPF.invite=function(id){
 if(!SOC||!AX())return say2('SEM CONEXÃO ONLINE');
-if(!ONL[id])return say2('AMIGO OFFLINE');
-var me=AX().AFS.me;
-SOC.child('tinv/'+id).set({id:me,n:myName(),av:MYAVD||null,t:sNow()}).then(function(){say2('CONVITE ENVIADO');
-setTimeout(function(){SOC.child('tinv/'+id).once('value').then(function(s){var v=s.val();if(v&&String(v.id)===String(me))s.ref.remove()})},30000)
+id=String(id||'').trim();var me=String(AX().AFS.me),now=sNow();
+function enviar(){
+SOC.child('tinv/'+id).set({id:me,n:myName(),av:MYAVD||null,t:now}).then(function(){say2('CONVITE ENVIADO');
+setTimeout(function(){SOC.child('tinv/'+id).once('value').then(function(s){var v=s.val();if(v&&String(v.id)===me)s.ref.remove()})},30000)
 }).catch(function(){say2('ERRO AO CONVIDAR')});
+}
+/* O cache ONL pode chegar depois do clique. Confirme no Firebase antes de negar. */
+if(ONL[id])return enviar();
+SOC.child('online/'+id).once('value').then(function(s){var v=s.val()||{},t=+v.t||0;
+if(s.exists()&&t&&now-t<150000){ONL[id]=1;try{contaOn()}catch(e){}return enviar()}
+delete ONL[id];say2('AMIGO OFFLINE');
+}).catch(function(){say2('NÃO FOI POSSÍVEL VERIFICAR A PRESENÇA')});
 };
 MPF.tmsg=function(to,m){if(!SOC||!AX())return;m.from=AX().AFS.me;m.t=sNow();return SOC.child('tmsg/'+to).push(m)};
 function sha256(str){
