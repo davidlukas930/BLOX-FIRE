@@ -6070,12 +6070,12 @@ $('nlRoS').innerHTML=hdr('SALA · '+r.n,'rm_rx')+`
  <button class="rbt a" data-a="rm_invo" style="left:1850px;top:850px;width:380px;height:80px;font-size:32px">CONVIDAR AMIGOS</button>
  ${host?(allRd?`<button class="a" data-a="rm_go" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:#ffc107;border-bottom:10px solid #ffc107;color:#1a1208;font-size:64px;font-weight:700;text-shadow:none">DECOLAR</button>`:`<button class="a" data-a="rm_go" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:#3a3a46;border-bottom:10px solid #22222c;color:#8d8c99;font-size:28px;text-shadow:none">AGUARDANDO PRONTOS</button>`):(!meP?`<div class="a" style="left:1850px;top:940px;width:380px;height:110px;background:#3a3a46;border-bottom:10px solid #22222c;color:#cfcfda;font-size:26px;display:flex;align-items:center;justify-content:center;text-align:center">ASSISTINDO · VAI JUNTO AO DECOLAR</div>`:`<button class="a" data-a="rm_rdy" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:${meRd?'#2e7d4a':'#ffc107'};border-bottom:10px solid ${meRd?'#1d5230':'#ffc107'};color:${meRd?'#fff':'#1a1208'};font-size:${meRd?34:56}px;font-weight:700;text-shadow:none">${meRd?'PRONTO ✓ (TOQUE P/ CANCELAR)':'PRONTO'}</button>`)}
  <div id="nlRi"></div>`}
-function rmInv(){const ov=$('nlRi');if(!ov)return;const L=FR.filter(f=>!f.bot);
+function rmInv(){const ov=$('nlRi');if(!ov)return;clearInterval(window.__rmInvTimer);const L=FR.filter(f=>!f.bot);
 const rows=L.map((f,i)=>{const on=MPF.isOn(f.id);return`<div class="rsl a" style="left:0;top:${i*104}px;width:1000px"><span style="display:flex;margin-right:18px;position:relative">${head(f.h,f.s,54,f.av)}</span><span style="flex:1;overflow:hidden">${esc(String(f.n).toUpperCase())}</span><span style="font-size:24px;color:${on?'#3ddc84':'#8a8896'};margin:0 20px">${on?'ONLINE':'OFFLINE'}</span><button data-a="rm_inv:${f.id}" style="height:64px;padding:0 24px;border:0;background:${on?'#ffc107':'#3a3a46'};color:${on?'#1a1208':'#8d8c99'};font:inherit;font-size:26px">CONVIDAR</button></div>`}).join('');
 ov.innerHTML=`<div class="a rkp" style="left:560px;top:120px;width:1120px;height:840px"><div class="a tx" style="left:0;width:1120px;top:26px;text-align:center;font-size:44px;color:#ffc107">CONVIDAR AMIGOS</div>
  <div class="a" style="left:60px;top:110px;width:1000px;height:600px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none">${rows||'<div class="a tx" style="left:0;top:200px;width:1000px;text-align:center;font-size:34px;color:#9b9aa8">VOCÊ AINDA NÃO TEM AMIGOS</div>'}</div>
  <button class="rbt a" data-a="rm_invx" style="left:380px;top:740px;width:360px;height:72px">FECHAR</button></div>`;
-ov.style.display='block';ov.onpointerdown=e=>e.stopPropagation()}
+ov.style.display='block';ov.onpointerdown=e=>e.stopPropagation();window.__rmInvTimer=setInterval(function(){if(!ov||ov.style.display!=='block'||!SOC||!ST.on)return;SOC.child('online').once('value').then(function(s){onSnap=s;contaOn();if(ov.style.display==='block')rmInv()}).catch(function(){})},5000)}
 function rmSpecLaunch(r){
 if(String(r.n).startsWith('[BR] ')){dropRoom();window.__brWatch=1;window.__sq=null;MAP='br';botOn=false;window.NLPARTY=null;window.NLROOM=null;window.NETM_PENDING=null;try{pg(null)}catch(e){}rpg(null);try{mp.style.display='none'}catch(e){}paint();document.getElementById('start').click();return}
 const w=MPF.rm.watchPlan(r);if(!w){dropRoom('NÃO FOI POSSÍVEL ASSISTIR ESTA PARTIDA');rpg('nlRm');return}
@@ -6197,7 +6197,7 @@ else if(k==='rdy'){const r=RM.cur;if(!r)return;const me=MPF.rm.slots(r).find(x=>
 else if(k==='sp'){const r=RM.cur;if(!r)return;if(MPF.rm.isSpec()){say('TOQUE EM UMA VAGA PARA JOGAR');return}MPF.rm.toSpec((ok,er)=>say(ok?'VOCÊ ESTÁ ASSISTINDO':er==='perm'?'ERRO ONLINE':er==='nospec'?'SALA NÃO PERMITE ESPECTADORES':'NÃO FOI POSSÍVEL ASSISTIR'))}
 else if(k==='mv'){if(!RM.cur)return;MPF.rm.move(+v,ok=>{if(!ok)say('VAGA OCUPADA')})}
 else if(k==='invo'){if(!onl()){say(onlMsg());return}rmInv()}
-else if(k==='invx'){const o=$('nlRi');if(o)o.style.display='none';rmRoom()}
+else if(k==='invx'){const o=$('nlRi');if(o)o.style.display='none';clearInterval(window.__rmInvTimer);window.__rmInvTimer=null;rmRoom()}
 else if(k==='inv'){const r=RM.cur;if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(!MPF.isOn(v)){say('AMIGO OFFLINE');return}MPF.rm.invite(String(v),(ok,er)=>say(ok?'CONVITE ENVIADO':er==='perm'?'ERRO ONLINE':'ERRO AO CONVIDAR'))}
 else if(k==='go'){const r=RM.cur;if(!r)return;if(String(r.h)!==myId()){say('AGUARDANDO O ANFITRIÃO');return}if(RM.busy)return;
 if(MPF.rm.slots(r).some(x=>x&&x.id!==myId()&&!x.rd)){say('NEM TODOS ESTÃO PRONTOS');return}RM.busy=1;
