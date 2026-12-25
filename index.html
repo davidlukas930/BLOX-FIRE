@@ -7185,6 +7185,7 @@ function aErr(e){if(typeof e==='string')return e;var c=String((e&&(e.code||e.mes
 	function admWho(){try{var u=aAuth&&aAuth.currentUser;return u?String(u.email||'').trim().toLowerCase():''}catch(e){return''}}
 	function admStatus(){var em=admWho();if(isAdm())return{t:'● CONECTADO COMO '+em,c:'#3ddc84'};if(!aOnline)return{t:'● SEM CONEXÃO',c:'#8a8896'};if(em)return{t:'● CONTA '+em+' NÃO É ADMINISTRADORA',c:'#ff6a5a'};return{t:'● ENTRE COM O GMAIL DO ADMINISTRADOR',c:'#ffc107'}}
 	function aAdmPaint(){try{var s=admStatus(),w=g('admWho'),m=g('admMsg'),n=g('admNote');if(w)w.textContent=admWho()?'CONTA ATUAL: '+admWho():'NENHUMA CONTA CONECTADA';if(w)w.style.color=admWho()&&!isAdm()?'#ff6a5a':'#b9b1d6';if(m&&!m.dataset.busy){m.textContent=s.t;m.style.color=s.c}if(n)n.style.display=admWho()&&!isAdm()?'inline-block':'none'}catch(e){}}
+	window.__admDiag=function(){return aEnsure().then(function(ok){var r={init:ok,sdk:!!(window.firebase&&firebase.auth),online:aOnline,off:aOff,email:admWho(),isAdm:isAdm()};return aDb.ref('.info/connected').once('value').then(function(s){r.conn=s.val();return r})}).catch(function(e){return{err:String(e&&e.message||e)}})};
 function aPaint(){try{var ok=isAdm(),a=g('pn-lgx'),b=g('pn-dsx'),t=g('pn-dcs');if(!a||!b)return;a.style.display=ok?'none':'block';b.style.display=ok?'block':'none';if(t){var s=admStatus();t.textContent=s.t;t.style.color=s.c}}catch(e){}}
 	function guard(b,stId,fn){
 	 var run=function(){
