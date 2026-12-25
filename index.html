@@ -8016,12 +8016,12 @@ for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.sp.position.y+=dt*.9
 if(TR.on&&!TR.isl&&!TR.cs&&!TR.pt)PADS.forEach(p=>{p.cd-=dt;if(p.cd<=0&&Math.hypot(player.position.x-p.x,player.position.z-p.z)<1.4){p.cd=2;say('EM BREVE')}})
 })(last);
 const scB=document.getElementById('scope'),scO=document.getElementById('scopeov');
-function setScope(on){on=!!on;if(on&&((EQ!=='ump'&&EQ!=='xm8')||RL.on||AMMO<=0))return;if(scoped===on)return;scoped=on;document.body.classList.toggle('scoped',on);scB.classList.toggle('on',on);scO.classList.remove('red');if(!on)player.visible=true}
+	function setScope(on){on=!!on;if(on&&((EQ==='deagle'||EQ==='m1014')||RL.on||AMMO<=0))return;if(scoped===on)return;scoped=on;document.body.classList.toggle('scoped',on);scB.classList.toggle('on',on);scO.classList.remove('red');if(!on)player.visible=true}
 scB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(typeof hOpen!=='undefined'&&hOpen)return;setScope(!scoped)});
 scB.addEventListener('contextmenu',e=>e.preventDefault());
 const _ssc=setState;setState=function(s){_ssc(s);s=state;scB.style.display=s==='game'?'flex':'none';if(s!=='game')setScope(false)};
 scB.style.display=state==='game'?'flex':'none';
-(function gunTick(){requestAnimationFrame(gunTick);document.body.classList.toggle('nogun',EQ!=='ump'&&EQ!=='xm8');if(scoped&&((EQ!=='ump'&&EQ!=='xm8')||RL.on||AMMO<=0))setScope(false)})();
+	(function gunTick(){requestAnimationFrame(gunTick);document.body.classList.toggle('nogun',EQ==='deagle'||EQ==='m1014');if(scoped&&((EQ==='deagle'||EQ==='m1014')||RL.on||AMMO<=0))setScope(false)})();
 const SCR=new THREE.Ray(),SCD=new THREE.Vector3(),SCP=new THREE.Vector3(),SCB=new THREE.Box3();
 (function scTick(){requestAnimationFrame(scTick);if(!scoped)return;
 let on=false;
