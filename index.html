@@ -10883,7 +10883,7 @@ SOC.child('sorte/'+m+'/h').push({p:String(o.p).slice(0,16),c:Math.max(0,Math.min
 	var attempt=function(n){ref.set(payload).then(function(){
 	 finish(true,'CONVITE ENVIADO');
 	 try{MPF.tmsg(id,{k:'ri'}).catch(function(){})}catch(e){}
-	 setTimeout(function(){ref.once('value').then(function(s){var v=s.val();if(v&&String(v.r)===payload.r)s.ref.remove()}).catch(function(){})},30000)
+	 setTimeout(function(){ref.once('value').then(function(s){var v=s.val();if(v&&String(v.r)===payload.r)s.ref.remove()}).catch(function(){})},10000)
 	}).catch(function(e){var c=String(e&&((e.code||'')+' '+e.message)||e);if(n<3&&!/permission|unauthorized/i.test(c))return setTimeout(function(){attempt(n+1)},700*n);finish(false,/permission|unauthorized/i.test(c)?'SEM PERMISSÃO PARA ENVIAR CONVITE':'FALHA TEMPORÁRIA. TENTE NOVAMENTE')})};
 	attempt(1);
 	};
