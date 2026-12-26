@@ -7134,7 +7134,7 @@ function giveDia(n){
  repaint();return __DV.get()-before}
 
 /* ---- ADMIN ONLINE: banir/desbanir e verificado por ID (mesmo sistema do console admin) ---- */
-var CFGA={apiKey:"AIzaSyB6oij-xx2WxcyC1FI4yHSPtiVwzrrfUcs",authDomain:"blox-fire-online.firebaseapp.com",databaseURL:"https://blox-fire-online-default-rtdb.firebaseio.com",projectId:"blox-fire-online",storageBucket:"blox-fire-online.firebasestorage.app",messagingSenderId:"795964975060",appId:"1:795964975060:web:6acb48c3f8408546f75841"};
+var CFGA=null;
 	var ADS='b7e41d9a30c85f26',ADH=["ee86e87194bcbd17c16b12efe9d3c5e32d8ba53355b02b6b4a514eed1bd6a815"],BSALT='ce31f2922da9b382',BHASH='7369dd399bbdea2100664502ab451bb40c3b5c54b0c2d13d094a98f7a5bd6a64';
 var VMAX=10,SWI={2:1,3:2,1:3,4:4};
 var aApp=null,aAuth=null,aDb=null,aOnline=false,aOff=0,bFails=0,bUntil=0,armed={},admMemo={};
@@ -7162,9 +7162,9 @@ function aErr(e){if(typeof e==='string')return e;var c=String((e&&(e.code||e.mes
  return'NÃO FOI POSSÍVEL AGORA, TENTE DE NOVO'}
 	/* ---- SESSÃO ADM: usa SEMPRE a mesma sessão Firebase do jogo (nunca uma instância separada) ---- */
 	var aP=null,aWire=false;
-	function aLoad(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('net'))};document.head.appendChild(s)})}
+	function aLoad(src){if(window.__BLOX_OFFLINE)return Promise.reject(new Error('offline'));return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('net'))};document.head.appendChild(s)})}
 	function aSdk(){if(window.firebase&&firebase.auth&&firebase.database)return Promise.resolve();
-	 var B='https://www.gstatic.com/firebasejs/10.14.1/';
+	 var B='';
 	 return aLoad(B+'firebase-app-compat.js').then(function(){return Promise.all([aLoad(B+'firebase-auth-compat.js'),aLoad(B+'firebase-database-compat.js')])})}
 	function aAuthWait(){return new Promise(function(r){var A=aAuth,fin=false,o;function done(){if(fin)return;fin=true;clearTimeout(t);try{o&&o()}catch(e){}r()}
 	 var t=setTimeout(done,5000);try{o=A.onAuthStateChanged(function(){done()},function(){done()})}catch(e){done()}})}
@@ -10782,21 +10782,13 @@ tm=setInterval(function(){left--;if(left>0){c.textContent='ABRINDO O DISCORD EM 
 window.__odApply=function(v){OD=(v&&+v.on===1)?{on:1,v:String(v.v||'')}:null;paint()};
 window.__odState=function(){return OD};
 })();
+window.__BLOX_OFFLINE=true;
 window.__net={on:false,n:0};
 window.__fbL=window.__fbL||{};
-window.__fbLoad=function(src){return window.__fbL[src]||(window.__fbL[src]=new Promise(function(res,rej){
-var m=/^https:\/\/www\.gstatic\.com\/firebasejs\/([0-9.]+)\/(firebase-[a-z]+-compat)\.js$/.exec(src),list=[src];
-if(m)list.push('https://cdn.jsdelivr.net/npm/firebase@'+m[1]+'/'+m[2]+'.js','https://cdnjs.cloudflare.com/ajax/libs/firebase/'+m[1]+'/'+m[2]+'.min.js','https://unpkg.com/firebase@'+m[1]+'/'+m[2]+'.js');
-var i=0;function next(){
-if(i>=list.length){delete window.__fbL[src];return rej(new Error('net'))}
-var u=list[i++],q=document.createElement('script'),done=0,t;
-function ok(){if(done)return;done=1;clearTimeout(t);res()}
-function bad(){if(done)return;done=1;clearTimeout(t);try{q.parentNode&&q.parentNode.removeChild(q)}catch(e){}next()}
-q.onload=ok;q.onerror=bad;t=setTimeout(bad,12000);q.src=u;document.head.appendChild(q)}
-next()}))};
+window.__fbLoad=function(){return Promise.reject(new Error('offline'))};
 (function(){
-var CFGO={apiKey:"AIzaSyB6oij-xx2WxcyC1FI4yHSPtiVwzrrfUcs",authDomain:"blox-fire-online.firebaseapp.com",databaseURL:"https://blox-fire-online-default-rtdb.firebaseio.com",projectId:"blox-fire-online",storageBucket:"blox-fire-online.firebasestorage.app",messagingSenderId:"795964975060",appId:"1:795964975060:web:6acb48c3f8408546f75841"};
-var B='https://www.gstatic.com/firebasejs/10.14.1/',started=false,wired=false;
+var CFGO=null;
+var B='',started=false,wired=false;
 function wire(db){
 if(wired)return;wired=true;
 var rn=ROOM.replace(/\//g,'_');
@@ -10824,8 +10816,8 @@ setInterval(send,SEND_MS);
 requestAnimationFrame(frame);
 var hk=setInterval(function(){try{hookFire();if(window.fireShot&&window.fireShot.__mp)clearInterval(hk)}catch(e){}},1000);
 }
-function connect(){
-if(started)return;started=true;
+	function connect(){
+	if(window.__BLOX_OFFLINE)return;if(started)return;started=true;
 if(!/^(https?|file):$/.test(location.protocol)){started=false;return}
 window.__fbLoad(B+'firebase-app-compat.js')
 .then(function(){return Promise.all([window.__fbLoad(B+'firebase-auth-compat.js'),window.__fbLoad(B+'firebase-database-compat.js')])})
@@ -12042,7 +12034,7 @@ toast(l100?'NÍVEL 100! VOCÊ GANHOU 3.000 DIAMANTES':'NÍVEL 100!')}catch(e){}}
 window.__mfVerApply=vapply;setInterval(vapply,2000);vapply();setTimeout(vapply,1500);setTimeout(vapply,5000);
 })();</script>
 <script data-mf data-ac="38" id="mfSys">(function(){
-var MA='mf_mt_adm',UP=null,uov=null,dis=-1,SDK='https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js';
+var MA='mf_mt_adm',UP=null,uov=null,dis=-1,SDK='' ;
 var st=document.createElement('style');st.textContent='#mfPn[data-t="5"] .bx>[data-tab]:not([data-tab="5"]){display:none!important}';document.head.appendChild(st);
 function soc(){try{return window.MPF&&MPF.soc?MPF.soc():null}catch(e){return null}}
 function err(e){var c=String((e&&(e.code||e.message))||e);
@@ -12081,8 +12073,8 @@ window.__updState=function(){return UP};
 </script>
 <!-- Sistema mfBanNews removido: bloqueio/banimento desativado. -->
 <script data-mf data-ac="35" id="mfGoogle">(function(){
-var CFG={apiKey:"AIzaSyB6oij-xx2WxcyC1FI4yHSPtiVwzrrfUcs",authDomain:"blox-fire-online.firebaseapp.com",databaseURL:"https://blox-fire-online-default-rtdb.firebaseio.com",projectId:"blox-fire-online",storageBucket:"blox-fire-online.firebasestorage.app",messagingSenderId:"795964975060",appId:"1:795964975060:web:6acb48c3f8408546f75841"};
-var BASE='https://www.gstatic.com/firebasejs/10.14.1/';
+	var CFG=null;
+var BASE='';
 function rd(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function wr(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function rm(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -12099,7 +12091,7 @@ function snap(){var o={};keys().forEach(function(k){var v=rd(k);if(v!=null&&v.le
 function hash(o){var s=JSON.stringify(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
 var ready=null,auth=null,db=null,busy=false,applying=false,lastH=rd('mf_gh')||'';
 function load(src){if(window.__fbLoad)return window.__fbLoad(src);return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('net'))};document.head.appendChild(s)})}
-function sdk(){if(ready)return ready;
+	function sdk(){if(window.__BLOX_OFFLINE)return Promise.reject(new Error('offline'));if(ready)return ready;
 ready=load(BASE+'firebase-app-compat.js').then(function(){return Promise.all([load(BASE+'firebase-auth-compat.js'),load(BASE+'firebase-database-compat.js')])}).then(function(){
 if(!firebase.apps.length)firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();try{auth.useDeviceLanguage()}catch(e){}
 }).catch(function(e){ready=null;throw e});return ready}
@@ -12151,7 +12143,8 @@ busy=true;
 return sdk().then(authReady).then(function(){
 var u=auth.currentUser;if(u&&rd('mf_lo')!=='1')return sync(u);return'SEM_SESSAO'
 }).catch(errMsg).then(function(r){busy=false;return r})};
-window.__emailLogin=function(em,pw,mode){
+	window.__emailLogin=function(em,pw,mode){
+	if(window.__BLOX_OFFLINE){if(mode==='reset')return Promise.resolve('MODO OFFLINE: REDEFINIÇÃO DE SENHA INDISPONÍVEL');return window.__emailLocal(em,pw)}
 if(busy)return Promise.resolve('AGUARDE…');
 if(!/^https?:$/.test(location.protocol))return Promise.resolve('ABRA O JOGO PELO ENDEREÇO https:// DO SITE');
 em=String(em||'').trim();pw=String(pw||'');
@@ -12183,12 +12176,12 @@ var B='background:#ffc107;color:#000;border:0;border-bottom:4px solid #c47a00;pa
 I='width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;background:#0b0912;border:3px solid #2c2540;color:#fff;border-radius:0;outline:none;text-transform:none;-webkit-user-select:text;user-select:text';
 o.innerHTML='<div style="background:#16161e;border:4px solid #5c5a6a;padding:16px;width:min(92vw,520px);max-height:94%;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:9px">'
 +'<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#ffc107;font-size:19px">CONTA COM E-MAIL</span><button id="em-x" style="'+B+';flex:none;background:#3a3447;color:#fff;border-bottom-color:#22222c">✕</button></div>'
-+'<div style="font-size:12px;color:#b4b3c0;line-height:1.4">SEU PROGRESSO FICA SALVO NO SERVIDOR ONLINE. EM QUALQUER APARELHO É SÓ ENTRAR COM O MESMO E-MAIL E SENHA.</div>'
+	+'<div style="font-size:12px;color:#b4b3c0;line-height:1.4">MODO OFFLINE: SEU PROGRESSO FICA SALVO SOMENTE NESTE APARELHO.</div>'
 +'<input id="em-e" type="email" autocomplete="email" inputmode="email" placeholder="seu@email.com" style="'+I+'">'
 +'<input id="em-p" type="password" autocomplete="current-password" placeholder="senha (mínimo 6)" style="'+I+'">'
 +'<div style="display:flex;gap:8px"><button id="em-in" style="'+B+'">ENTRAR</button><button id="em-new" style="'+B+';background:#3ddc84;border-bottom-color:#1f8f55">CRIAR CONTA</button></div>'
 +'<button id="em-rs" style="background:none;border:0;color:#8fb8ff;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px">ESQUECI A SENHA</button>'
-+'<button id="em-loc" style="'+B+';flex:none;display:none;background:#3a3447;color:#fff;border-bottom-color:#22222c;font-size:14px">SALVAR SÓ NESTE APARELHO</button>'
+	+'<button id="em-loc" style="'+B+';flex:none;background:#3a3447;color:#fff;border-bottom-color:#22222c;font-size:14px">SALVAR NESTE APARELHO</button>'
 +'<div id="em-m" style="min-height:1.2em;font-size:13px;color:#ff7a7a;line-height:1.4"></div></div>';
 document.body.appendChild(o);
 ['pointerdown','pointermove','pointerup','touchstart','touchend','click','keydown','keyup','keypress'].forEach(function(n){o.addEventListener(n,function(e){e.stopPropagation()})});
