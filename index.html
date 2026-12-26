@@ -10872,15 +10872,20 @@ r.once('value').then(function(x){cb(x.exists()?'used':'err')},function(){cb('err
 MPF.sorteHist=function(o){var m=sorteMe();if(!m)return;
 SOC.child('sorte/'+m+'/h').push({p:String(o.p).slice(0,16),c:Math.max(0,Math.min(1000,Math.floor(+o.c||0))),b:String(o.b||'s').slice(0,1),t:Date.now()}).catch(function(){})};
 	MPF.invite=function(id){
-	if(!SOC||!AX()||!ST.on)return say2('SEM CONEXÃO ONLINE');
+	var done=arguments[1],finish=function(ok,msg){if(typeof done==='function')done(ok,msg);else if(msg)say2(msg)};
+	if(!SOC||!AX()||!ST.on)return finish(false,'SEM CONEXÃO ONLINE');
+	try{if(window.firebase&&firebase.auth&&firebase.auth()&&!firebase.auth().currentUser)return finish(false,'ENTRE COM E-MAIL PARA CONVIDAR');}catch(e){}
 	id=String(id||'').trim();var me=String(AX().AFS.me),now=sNow();
-	if(!/^\d{6,10}$/.test(id))return say2('JOGADOR INVÁLIDO');
-	if(id===me)return say2('ESSE É VOCÊ');
-	if(!isFriend(id))return say2('ADICIONE O JOGADOR COMO AMIGO PRIMEIRO');
+	if(!/^\d{6,10}$/.test(id))return finish(false,'JOGADOR INVÁLIDO');
+	if(id===me)return finish(false,'ESSE É VOCÊ');
+	if(!isFriend(id))return finish(false,'ADICIONE O JOGADOR COMO AMIGO PRIMEIRO');
 	var ref=SOC.child('tinv/'+id),payload={id:me,n:String(myName()||'JOGADOR').slice(0,24),av:MYAVD||null,t:now,r:String(now)+'_'+Math.random().toString(36).slice(2,8)};
-	ref.set(payload).then(function(){say2('CONVITE ENVIADO');
-	setTimeout(function(){ref.once('value').then(function(s){var v=s.val();if(v&&String(v.r)===payload.r)s.ref.remove()})},30000)
-	}).catch(function(e){say2(/permission|unauthorized/i.test(String(e&&((e.code||'')+' '+(e.message||''))) )?'SEM PERMISSÃO PARA ENVIAR CONVITE':'ERRO AO ENVIAR CONVITE')});
+	var attempt=function(n){ref.set(payload).then(function(){
+	 finish(true,'CONVITE ENVIADO');
+	 try{MPF.tmsg(id,{k:'ri'}).catch(function(){})}catch(e){}
+	 setTimeout(function(){ref.once('value').then(function(s){var v=s.val();if(v&&String(v.r)===payload.r)s.ref.remove()}).catch(function(){})},30000)
+	}).catch(function(e){var c=String(e&&((e.code||'')+' '+e.message)||e);if(n<3&&!/permission|unauthorized/i.test(c))return setTimeout(function(){attempt(n+1)},700*n);finish(false,/permission|unauthorized/i.test(c)?'SEM PERMISSÃO PARA ENVIAR CONVITE':'FALHA TEMPORÁRIA. TENTE NOVAMENTE')})};
+	attempt(1);
 	};
 MPF.tmsg=function(to,m){if(!SOC||!AX())return;m.from=AX().AFS.me;m.t=sNow();return SOC.child('tmsg/'+to).push(m)};
 function sha256(str){
